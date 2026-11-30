@@ -1,0 +1,143 @@
+# ==========================================================================
+# FEBRA — configuración para servidores Apache (cPanel, Hostinger, GoDaddy...).
+# Redirige las direcciones antiguas del sitio en Base44 a las páginas nuevas,
+# activa compresión y caché del navegador.
+# ==========================================================================
+DirectoryIndex index.html
+Options -Indexes
+AddType image/webp .webp
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Fichas de producto: /ProductDetail?id=XXXX  ->  /producto/<nombre>.html
+RewriteCond %{QUERY_STRING} (^|&)id=6a8c8d9bffd8a6edb58e54b1(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/pulidora-orbital-neumatica-6.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6bb03659d4fdc15592d9fc(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/carro-de-herramientas-7-cajones-amarillo-armado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6b9ff84fddb22d53726ba8(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/cargador-wireless.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6b91e353dbbcd691f17fa6(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/cargador-rapido-20v-4a.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6b913e35e1ae92cc709bb5(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/bateria-inalambrica-20v-4-0ah-80wh.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6b90a663b9f5a08f59b219(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/bateria-inalambrica-20v-8-0ah-160wh.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6b8560017cf6134a073cf0(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/maletin-de-aluminio-de-135-piezas-de-herramientas-1-4-y-1-2-cincado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6ab54e48b599a0311bcde3(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/sierra-circular-inalambrica-20v-7-1-4.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6ab17aec3f6a96103bb55c(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/esmeriladora-angular-20v-inalambrica.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aaee5daf7acd6c17c629a(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/pulidora-encerradora-inalambrica-20v.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aaaa8e34af4b508cee44f(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/taladro-percutor-inalambrico-20v-bl.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aa9d6591e68ac745a85c6(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/sierra-caladora-inalambrica-20v.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aa8fad0026dc6cd5266ac(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/atornillador-de-impacto-inalambrico-20v-bl.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aa7fd5f6423c1e9ad25d0(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/martillo-rotatorio-inalambrico-20v-brushless.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aa5d69935c24fda6b0cf5(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/llave-de-impacto-inalambrica-compacta-12v.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6aa281bc9387f487cb8aa3(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/llave-de-impacto-inalambrica-20v-1-2-alta-potencia.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a9deb1909de5bc76ea645(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-de-mano-led-base-imantada-150lm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a9ca8c6b1d87dda89db2a(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-led-de-trabajo-sistema-hibrido-6000lm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a9a5b4b0a43a9757a96e9(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/minilampara-de-inspeccion-led-cob-led-300lm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a91205544f45cfc0f0693(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-de-mano-led-carga-inalambrica-1000lm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a8eccfdaca9a1d2b987cd(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-de-mano-led-alta-resistencia-imantada-1000lm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a573b65fbd4beec6cc76f(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/llave-de-impacto-inalambrica-20v-1-2-mediana.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a56b04f3763326124e24c(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/llave-de-impacto-inalambrica-20v-1-2-bl-grande.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a505618f739db6a9575e0(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/pistola-de-impacto-3-4-2300nm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a4ff789cc7c4d725d6bcd(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/pistola-de-impacto-1-2-1200nm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a4f5378610db6131cbdee(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/gato-hidraulico-carretilla-2t.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a4eaf265247d86ed43a20(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/pistola-de-impacto-3-4-2034nm.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a4e1c5647d91555c6476f(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/gato-hidraulico-carretilla-3-5t.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a40a755428f0a0b7086f8(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/guantes-nitrilo-negro-texturizado-caja-100.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a405d31a0741c14ae91fe(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/guantes-nitrilo-amarillo-texturizado-caja-100.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a4008ff1528a77d9f73e0(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/guantes-nitrilo-naranja-texturizado-caja-100.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3f67b1807b1699c3dc6e(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/guantes-nitrilo-verde-texturizado-caja-100.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3ed960720e4a74086782(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/guantes-nitrilo-azul-texturizado-caja-100.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3e6c9ef08da0a2753310(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/casco-para-soldadura-con-regulador-digital.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3e163e34059e5d3fdf49(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/casco-para-soldadura-con-regulador-manual.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3b09e79a1b0d2691f48c(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/chaleco-negro.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3a6cfd3a9205e85a5783(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/chaleco-amarillo-reflectante-homologado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a394178f0bc03dbaddbe3(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/chaleco-naranja-reflectante-homologado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a33b851dd6ea094622d20(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/set-herramientas-108-pzas-negro-amarillo.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a334a21d72f9af3a5eb87(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/set-herramientas-215-pzas-cromado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a32ba2bb414fc2c51fa1a(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/set-herramientas-216-pzas-con-raches.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a3242c75aa882ea071ba7(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/maletin-de-herramientas-de-21-piezas-con-vasos-hexagonales-de-3-4-cinc.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a31d3ff0578c7928ec551(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/set-de-10-vasos-de-impacto-de-1-2-especial-extraccion-ruedas.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a31679a83e148f9cc32db(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/maletin-de-herramientas-aisladas-vde-26-pcs.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a2ee05df1ba87da3c1ada(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/maletin-de-herramientas-de-77-piezas-cincado.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a2d877a35cf404f3e00b9(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-de-trabajo-slim-articulada-par.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a2d25ba8b54ab8a7cb6a8(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-de-trabajo-triple-cob-con-ganchos.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6a2c56854ed1cc1e301ad8(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-cob-compacta-portatil.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a6932c425262a640a3f5696(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/lampara-cob-rectangular-recargable.html? [R=301,L,NC]
+RewriteCond %{QUERY_STRING} (^|&)id=6a692c23c85ae611ea3b94fa(&|$) [NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /producto/linterna-frontal-led-ajustable-350lm.html? [R=301,L,NC]
+RewriteRule ^(ProductDetail|product-detail)/?$ /catalogo.html? [R=301,L,NC]
+
+# Páginas (se conservan los parámetros ?cat= y ?tab=)
+RewriteRule ^Nosotros/?$ /nosotros.html [R=301,L,NC,QSA]
+RewriteRule ^Historia/?$ /historia.html [R=301,L,NC,QSA]
+RewriteRule ^Catalog/?$ /catalogo.html [R=301,L,NC,QSA]
+RewriteRule ^ProductCatalog/?$ /fichas-de-producto.html [R=301,L,NC,QSA]
+RewriteRule ^Cart/?$ /carrito.html [R=301,L,NC,QSA]
+RewriteRule ^Checkout/?$ /checkout.html [R=301,L,NC,QSA]
+RewriteRule ^Distributors/?$ /distribuidores.html [R=301,L,NC,QSA]
+RewriteRule ^Downloads/?$ /descargas.html [R=301,L,NC,QSA]
+RewriteRule ^FAQ/?$ /faq.html [R=301,L,NC,QSA]
+RewriteRule ^DondeComprar/?$ /donde-comprar.html [R=301,L,NC,QSA]
+RewriteRule ^Soporte/?$ /soporte.html [R=301,L,NC,QSA]
+RewriteRule ^(MyOrders|MyAccount|login)/?$ https://febra-wholesale-retail-copy-95635921.base44.app/login [R=302,L,NC]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>
