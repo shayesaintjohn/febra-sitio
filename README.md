@@ -46,7 +46,7 @@ sitemap.xml, robots.txt   SEO
 | Slider, línea de tiempo, pestañas | Cada estado del original se guardó como `<template>`; los botones con `data-snap-go="N"` muestran el estado N |
 | Preguntas frecuentes | Cada respuesta abierta está en un `<template data-acc-open>` |
 | Menú móvil, selector de idioma, asistente | Plantillas al final de cada página (`#febra-templates`) |
-| Idiomas | El HTML está en español; `assets/i18n/<idioma>.js` traduce al vuelo. Se recuerda la elección del visitante |
+| Idiomas | El HTML está en español; `assets/i18n/<idioma>.js` traduce al vuelo todo el sitio (páginas, catálogos, fichas, modales, formularios y asistente). Se recuerda la elección del visitante |
 | Catálogos | Se generan desde `data/productos.js` y `data/fichas.js` con las mismas clases del original |
 | Animaciones de entrada | Atributo `data-rv` (posición inicial) + `site.js` |
 | Formularios | `enviar.php` → correo. Sin PHP: WhatsApp (ver `config.js`) |
@@ -72,8 +72,7 @@ mosaicos del mapa interactivo) y el flipbook de Publuu (catálogo 2026).
    Productos, y el botón del slider "Ver zona hidráulica", abren el catálogo sin filtrar.
 4. **Orden del catálogo inestable** en el original (productos sin campo "orden"); aquí quedó fijo.
 5. **SKU duplicado**: FB-84040 aparece en dos productos distintos.
-6. **Textos sin traducir** en otros idiomas: Distribuidores, catálogo y parte de Dónde comprar
-   siguen en español aunque se cambie el idioma (igual que el original).
+6. ~~Textos sin traducir en otros idiomas~~ — **corregido**: ahora todo el sitio se traduce a los 6 idiomas.
 7. **Dos listas de productos distintas**: el catálogo en línea (50 productos) y "Fichas de
    producto" (41, con datos propios). Conviene unificarlas.
 8. La portada dice "+500 SKUs" y el catálogo en línea tiene 50 productos.

@@ -59,15 +59,33 @@
   try { lang = localStorage.getItem(LANG_KEY) || 'es'; } catch (e) {}
   if ((CFG.idiomas || []).indexOf(lang) < 0) lang = 'es';
 
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
   // Busca la traducción según la zona donde está el texto: encabezado, pie o contenido de la página.
-  function lookup(es, el) {
-    if (!DICT) return null;
-    var key = es.replace(/\s+/g, ' ').trim();
-    if (!key) return null;
+  function exact(key, el) {
     var z = DICT.zonas || {}, pg = DICT.paginas && DICT.paginas[PAGE];
     var zone = el && el.closest ? (el.closest('header') ? z.encabezado : el.closest('footer') ? z.pie : el.closest('main') ? pg : null) : null;
     if (zone && zone[key] != null) return zone[key];
     return DICT.textos[key] != null ? DICT.textos[key] : null;
+  }
+  function lookup(es, el) {
+    if (!DICT) return null;
+    var key = norm(es);
+    if (!key) return null;
+    var tr = exact(key, el);
+    if (tr != null) return tr;
+    // Textos con cifras variables ("41 productos", "En stock (12)"): la clave usa {n}
+    var nums = key.match(/\d+/g);
+    if (nums) {
+      tr = exact(key.replace(/\d+/g, '{n}'), el);
+      if (tr != null) { var i = 0; return tr.replace(/\{n\}/g, function () { return nums[i++] || ''; }); }
+    }
+    // Títulos de pestaña "Nombre | FEBRA"
+    var bar = key.lastIndexOf(' | ');
+    if (bar > 0) {
+      var left = lookup(key.slice(0, bar), el);
+      if (left != null) return left + key.slice(bar);
+    }
+    return null;
   }
   function translateText(node) {
     var es = ORIGINAL.has(node) ? ORIGINAL.get(node) : node.nodeValue;
@@ -80,27 +98,84 @@
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i];
       if (!el.hasAttribute || !el.hasAttribute(a)) continue;
-      var k = 'data-es-' + a;
-      if (!el.hasAttribute(k)) el.setAttribute(k, el.getAttribute(a));
+      var k = 'data-es-' + a, cur = el.getAttribute(a);
+      // si el script cambió el atributo después de traducirlo, ese valor es el nuevo original
+      if (!el.hasAttribute(k) || (el.__tr && el.__tr[a] !== cur && el.getAttribute(k) !== cur)) el.setAttribute(k, cur);
       var es = el.getAttribute(k);
       var tr = lang === 'es' ? null : lookup(es, el);
-      el.setAttribute(a, tr == null ? es : tr);
+      var out = tr == null ? es : tr;
+      (el.__tr = el.__tr || {})[a] = out;
+      if (cur !== out) el.setAttribute(a, out);
     }
+  }
+  /* Titulares con una parte resaltada, p. ej. "Distribuidores <span>autorizados</span>".
+     Se traducen como frase completa (DICT.compuestos) para respetar el orden de cada idioma. */
+  var INLINE = { SPAN: 1, STRONG: 1, B: 1, EM: 1 };
+  function compoundParts(el) {
+    var parts = [], sig = [], ok = false;
+    for (var c = el.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) {
+        var es = ORIGINAL.has(c) ? ORIGINAL.get(c) : c.nodeValue;
+        if (!norm(es)) continue;
+        parts.push(c); sig.push(norm(es));
+      } else if (c.nodeType === 1 && c.tagName === 'BR') {
+        sig.push('|');
+      } else if (c.nodeType === 1 && INLINE[c.tagName] && c.childNodes.length === 1 && c.firstChild.nodeType === 3) {
+        var t = c.firstChild, v = ORIGINAL.has(t) ? ORIGINAL.get(t) : t.nodeValue;
+        parts.push(t); sig.push('[' + norm(v) + ']'); ok = true;
+      } else if (c.nodeType === 1) {
+        return null;
+      }
+    }
+    return ok && parts.length > 1 ? { nodes: parts, key: sig.join(' ') } : null;
+  }
+  function translateCompound(el, done) {
+    var info = compoundParts(el);
+    if (!info) return;
+    var tr = DICT && DICT.compuestos && DICT.compuestos[info.key];
+    if (lang !== 'es' && !tr) return;
+    info.nodes.forEach(function (n, i) {
+      if (!ORIGINAL.has(n)) ORIGINAL.set(n, n.nodeValue);
+      var v = lang === 'es' ? ORIGINAL.get(n) : (tr[i] != null ? tr[i] : ORIGINAL.get(n));
+      if (n.nodeValue !== v) n.nodeValue = v;
+      done.add(n);
+    });
   }
   function translate(root) {
     if (!root) return;
     if (root.nodeType === 3) { translateText(root); return; }
     if (root.nodeType !== 1 || root.closest('[data-noi18n]')) return;
+    var done = new Set();
+    [root].concat(Array.prototype.slice.call(root.querySelectorAll('h1,h2,h3,h4,p,span,a,button,div,li'))).forEach(function (el) {
+      if (!el.closest('[data-noi18n]')) translateCompound(el, done);
+    });
     translateEl(root);
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
       acceptNode: function (n) {
         if (n.nodeType === 1) return (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.hasAttribute('data-noi18n')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
-        return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        return n.nodeValue.trim() && !done.has(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
       }
     });
     var n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) translateText(n); else translateEl(n); }
   }
+  var TITLE_ES = document.title;
+  function translateTitle() {
+    var t = lang === 'es' ? null : lookup(TITLE_ES, null);
+    document.title = t == null ? TITLE_ES : t;
+  }
+  // Todo lo que aparece después (catálogos, modales, pestañas, avisos) se traduce solo.
+  var mo = new MutationObserver(function (list) {
+    if (lang === 'es' || !DICT) return;
+    list.forEach(function (m) {
+      if (m.type === 'attributes') { translateEl(m.target); return; }
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType === 3) { if (n.parentElement && !n.parentElement.closest('[data-noi18n]')) { translateText(n); var p = n.parentElement; if (p) translate(p); } }
+        else if (n.nodeType === 1) translate(n.parentElement && compoundParts(n.parentElement) ? n.parentElement : n);
+      });
+    });
+  });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['placeholder', 'title', 'alt', 'aria-label'] });
   function swapLangButton() {
     var btn = $('[data-lang-toggle]');
     var nb = fromTpl('template[data-lang-btn="' + lang + '"]');
@@ -118,6 +193,7 @@
       DICT = window.FEBRA_I18N && window.FEBRA_I18N[code] || null;
       swapLangButton();
       translate(document.body);
+      translateTitle();
       document.dispatchEvent(new CustomEvent('febra:lang', { detail: code }));
     };
     if (code === 'es' || (window.FEBRA_I18N && window.FEBRA_I18N[code])) go();
@@ -253,15 +329,67 @@
   });
 
   /* ------------------------------------------------------------------ 6. Asistente FEBRA */
+  // Respuestas predefinidas por tema. Cada tema reconoce palabras en los 6 idiomas y responde
+  // en el idioma activo del sitio. Para cambiar un texto, edita la línea del idioma.
+  var D = ROOT + 'distribuidores.html#solicitud', C = ROOT + 'catalogo.html', DL = ROOT + 'descargas.html', G = ROOT + 'soporte.html?tab=garantias';
+  var ADDR = 'Av. Lago Chicancando 1138, Col. Popular 6 de Enero, Mexicali, B.C.';
   var BOT = [
-    [/distribu|revend|mayoreo|socio/i, 'Para ser **distribuidor FEBRA** llena la solicitud en la página de [Distribuidores](' + ROOT + 'distribuidores.html#solicitud). Nuestro equipo comercial te contactará para darle seguimiento.'],
-    [/precio|cotiz|costo|cu[aá]nto/i, 'Los precios se cotizan de forma personalizada. En cada producto del [catálogo](' + ROOT + 'catalogo.html) encontrarás el botón **Cotizar por WhatsApp** para recibir precio y disponibilidad.'],
-    [/cat[aá]logo|producto|herramienta|l[aá]mpara|guante|chaleco|gato|hidr[aá]ul|compresor|ilumina/i, 'Puedes ver todos nuestros productos en el [catálogo en línea](' + ROOT + 'catalogo.html) o descargar el [catálogo 2026](' + ROOT + 'descargas.html).'],
-    [/env[ií]o|entrega|paqueter/i, 'Realizamos envíos a todo México. Escríbenos por WhatsApp con tu ciudad para confirmarte tiempos y costos de entrega.'],
-    [/factur/i, 'Sí, emitimos factura. Al cotizar comparte tus datos fiscales con tu ejecutivo.'],
-    [/garant|devoluc|falla|defect/i, 'Puedes reportar una garantía en [Soporte → Garantías](' + ROOT + 'soporte.html?tab=garantias). Te contactamos en menos de 24 horas.'],
-    [/horario|direcci|ubicaci|d[oó]nde|tel[eé]fono|contact/i, 'Estamos en Av. Lago Chicancando 1138, Col. Popular 6 de Enero, Mexicali, B.C. Horario: lunes a viernes 8:00 am – 5:00 pm, sábados 9:00 am – 1:00 pm. Tel. 686 714 2463.'],
+    { re: /distribu|revend|mayoreo|socio|reseller|wholesale|partner|经销|批发|rivendit|ingrosso|revend|atacado|revendeur|grossiste/i, r: {
+      es: 'Para ser **distribuidor FEBRA** llena la solicitud en la página de [Distribuidores](' + D + '). Nuestro equipo comercial te contactará para darle seguimiento.',
+      en: 'To become a **FEBRA distributor**, fill out the application on our [Distributors](' + D + ') page. Our sales team will contact you to follow up.',
+      zh: '如需成为 **FEBRA 经销商**，请在[经销商](' + D + ')页面填写申请，我们的销售团队会与您联系。',
+      it: 'Per diventare **distributore FEBRA** compila la richiesta nella pagina [Distributori](' + D + '). Il nostro team commerciale ti contatterà.',
+      pt: 'Para ser **distribuidor FEBRA**, preencha a solicitação na página de [Distribuidores](' + D + '). Nossa equipe comercial entrará em contato.',
+      fr: 'Pour devenir **distributeur FEBRA**, remplissez la demande sur la page [Distributeurs](' + D + '). Notre équipe commerciale vous contactera.' } },
+    { re: /precio|cotiz|costo|cu[aá]nto|price|quote|cost|how much|价格|报价|多少钱|prezz|preventiv|quanto|preç|orçament|cotaç|prix|devis|combien/i, r: {
+      es: 'Los precios se cotizan de forma personalizada. En cada producto del [catálogo](' + C + ') encontrarás el botón **Cotizar por WhatsApp** para recibir precio y disponibilidad.',
+      en: 'Prices are quoted individually. Every product in the [catalog](' + C + ') has a **Quote via WhatsApp** button to get price and availability.',
+      zh: '价格按需单独报价。在[产品目录](' + C + ')中，每件产品都有 **通过 WhatsApp 询价** 按钮，可获取价格和库存。',
+      it: 'I prezzi sono su preventivo. Ogni prodotto del [catalogo](' + C + ') ha il pulsante **Richiedi preventivo su WhatsApp** per ricevere prezzo e disponibilità.',
+      pt: 'Os preços são cotados individualmente. Cada produto do [catálogo](' + C + ') tem o botão **Cotar pelo WhatsApp** para receber preço e disponibilidade.',
+      fr: 'Les prix sont établis sur devis. Chaque produit du [catalogue](' + C + ') dispose d\'un bouton **Demander un devis sur WhatsApp** pour connaître le prix et la disponibilité.' } },
+    { re: /cat[aá]logo|producto|herramienta|l[aá]mpara|guante|chaleco|gato|hidr[aá]ul|compresor|ilumina|catalog|product|tool|lamp|glove|vest|jack|产品|目录|工具|灯|手套|prodott|utensil|lampad|guant|produto|ferrament|luva|colete|produit|outil|gant|gilet/i, r: {
+      es: 'Puedes ver todos nuestros productos en el [catálogo en línea](' + C + ') o descargar el [catálogo 2026](' + DL + ').',
+      en: 'You can browse all our products in the [online catalog](' + C + ') or download the [2026 catalog](' + DL + ').',
+      zh: '您可以在[在线目录](' + C + ')浏览全部产品，或下载[2026 年产品目录](' + DL + ')。',
+      it: 'Puoi vedere tutti i nostri prodotti nel [catalogo online](' + C + ') o scaricare il [catalogo 2026](' + DL + ').',
+      pt: 'Você pode ver todos os nossos produtos no [catálogo online](' + C + ') ou baixar o [catálogo 2026](' + DL + ').',
+      fr: 'Vous pouvez consulter tous nos produits dans le [catalogue en ligne](' + C + ') ou télécharger le [catalogue 2026](' + DL + ').' } },
+    { re: /env[ií]o|entrega|paqueter|ship|deliver|配送|发货|快递|spedizion|consegna|envio|frete|livraison|exp[eé]di/i, r: {
+      es: 'Realizamos envíos a todo México. Escríbenos por WhatsApp con tu ciudad para confirmarte tiempos y costos de entrega.',
+      en: 'We ship throughout Mexico. Message us on WhatsApp with your city and we\'ll confirm delivery times and costs.',
+      zh: '我们可配送至墨西哥全国。请通过 WhatsApp 告诉我们您所在的城市，我们会确认配送时间和费用。',
+      it: 'Spediamo in tutto il Messico. Scrivici su WhatsApp indicando la tua città e ti confermeremo tempi e costi di consegna.',
+      pt: 'Enviamos para todo o México. Fale conosco pelo WhatsApp com sua cidade para confirmarmos prazos e custos de entrega.',
+      fr: 'Nous livrons dans tout le Mexique. Écrivez-nous sur WhatsApp en indiquant votre ville pour connaître les délais et frais de livraison.' } },
+    { re: /factur|invoice|发票|fattur|nota fiscal/i, r: {
+      es: 'Sí, emitimos factura. Al cotizar comparte tus datos fiscales con tu ejecutivo.',
+      en: 'Yes, we issue invoices. Share your tax details with your account executive when you request a quote.',
+      zh: '可以，我们开具发票。询价时请将您的税务信息提供给客户经理。',
+      it: 'Sì, emettiamo fattura. Al momento del preventivo comunica i tuoi dati fiscali al tuo referente.',
+      pt: 'Sim, emitimos nota fiscal. Ao cotar, informe seus dados fiscais ao seu executivo.',
+      fr: 'Oui, nous émettons des factures. Lors de votre demande de devis, communiquez vos informations fiscales à votre conseiller.' } },
+    { re: /garant|devoluc|falla|defect|warrant|return|broken|保修|退货|故障|reso|guast|devolu|defeito|retour|panne|d[ée]faut/i, r: {
+      es: 'Puedes reportar una garantía en [Soporte → Garantías](' + G + '). Te contactamos en menos de 24 horas.',
+      en: 'You can file a warranty claim in [Support → Warranties](' + G + '). We\'ll contact you within 24 hours.',
+      zh: '您可以在[支持 → 保修](' + G + ')提交保修申请，我们会在 24 小时内联系您。',
+      it: 'Puoi segnalare una garanzia in [Assistenza → Garanzie](' + G + '). Ti contatteremo entro 24 ore.',
+      pt: 'Você pode acionar a garantia em [Suporte → Garantias](' + G + '). Entraremos em contato em menos de 24 horas.',
+      fr: 'Vous pouvez signaler une garantie dans [Support → Garanties](' + G + '). Nous vous contactons sous 24 heures.' } },
+    { re: /horario|direcci|ubicaci|d[oó]nde|tel[eé]fono|contact|hour|address|where|phone|location|地址|电话|营业|联系|orari|indirizz|dove|telefon|endere|onde|adresse|o[uù] |horaire|t[ée]l[ée]phone/i, r: {
+      es: 'Estamos en ' + ADDR + ' Horario: lunes a viernes 8:00 am – 5:00 pm, sábados 9:00 am – 1:00 pm. Tel. 686 714 2463.',
+      en: 'We are at ' + ADDR + ' Hours: Monday to Friday 8:00 am – 5:00 pm, Saturday 9:00 am – 1:00 pm. Phone 686 714 2463.',
+      zh: '我们的地址：' + ADDR + '。营业时间：周一至周五 8:00–17:00，周六 9:00–13:00。电话 686 714 2463。',
+      it: 'Siamo in ' + ADDR + ' Orari: lunedì-venerdì 8:00–17:00, sabato 9:00–13:00. Tel. 686 714 2463.',
+      pt: 'Estamos na ' + ADDR + ' Horário: segunda a sexta 8h – 17h, sábado 9h – 13h. Tel. 686 714 2463.',
+      fr: 'Nous sommes au ' + ADDR + ' Horaires : du lundi au vendredi 8 h – 17 h, le samedi 9 h – 13 h. Tél. 686 714 2463.' } }
   ];
+  var BOT_TXT = {
+    fallback: { es: 'Gracias por tu mensaje. Un asesor de FEBRA puede ayudarte con eso directamente.', en: 'Thanks for your message. A FEBRA advisor can help you with that directly.', zh: '感谢您的留言。FEBRA 顾问可以直接为您解答。', it: 'Grazie per il tuo messaggio. Un consulente FEBRA può aiutarti direttamente.', pt: 'Obrigado pela sua mensagem. Um consultor da FEBRA pode ajudar você diretamente.', fr: 'Merci pour votre message. Un conseiller FEBRA peut vous aider directement.' },
+    whatsapp: { es: 'Continuar por WhatsApp →', en: 'Continue on WhatsApp →', zh: '通过 WhatsApp 继续 →', it: 'Continua su WhatsApp →', pt: 'Continuar pelo WhatsApp →', fr: 'Continuer sur WhatsApp →' },
+    error: { es: 'No pude responder en este momento. Escríbenos por [WhatsApp](' + wa(CFG.whatsapp) + ').', en: 'I couldn\'t reply right now. Message us on [WhatsApp](' + wa(CFG.whatsapp) + ').', zh: '暂时无法回复，请通过 [WhatsApp](' + wa(CFG.whatsapp) + ') 联系我们。', it: 'Al momento non riesco a rispondere. Scrivici su [WhatsApp](' + wa(CFG.whatsapp) + ').', pt: 'Não consegui responder agora. Fale conosco pelo [WhatsApp](' + wa(CFG.whatsapp) + ').', fr: 'Je ne peux pas répondre pour le moment. Écrivez-nous sur [WhatsApp](' + wa(CFG.whatsapp) + ').' }
+  };
+  function botT(map) { return map[lang] || map.es; }
   function md(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -286,10 +414,10 @@
       return fetch(CFG.assistantEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensaje: text, historial: history }) })
         .then(function (r) { return r.json(); }).then(function (d) { return md(d.respuesta || ''); });
     }
-    var hit = BOT.filter(function (r) { return r[0].test(text); })[0];
+    var hit = BOT.filter(function (r) { return r.re.test(text); })[0];
     var link = wa(CFG.whatsapp, text);
-    var base = hit ? md(hit[1]) : md('Gracias por tu mensaje. Un asesor de FEBRA puede ayudarte con eso directamente.');
-    return Promise.resolve(base + '<p><a href="' + link + '" target="_blank" rel="noopener" class="underline font-semibold">Continuar por WhatsApp →</a></p>');
+    var base = md(hit ? botT(hit.r) : botT(BOT_TXT.fallback));
+    return Promise.resolve(base + '<p><a href="' + link + '" target="_blank" rel="noopener" class="underline font-semibold">' + botT(BOT_TXT.whatsapp) + '</a></p>');
   }
   var history = [];
   function toggleAssistant(force) {
@@ -325,7 +453,7 @@
       botReply(text, history).then(function (html) {
         wait.remove(); bubble(list, 'assistant', html);
         history.push({ role: 'assistant', content: html });
-      }, function () { wait.remove(); bubble(list, 'assistant', md('No pude responder en este momento. Escríbenos por [WhatsApp](' + wa(CFG.whatsapp) + ').')); });
+      }, function () { wait.remove(); bubble(list, 'assistant', md(botT(BOT_TXT.error))); });
     });
     if (fb) {
       var x = fromTpl('template[data-float-open]');

@@ -112,7 +112,7 @@
           T.map(function (t) { return '<button data-t="' + esc(t) + '" class="px-3 h-8 text-[11px] font-bold uppercase tracking-wide transition-all ' + (st.tipo === t ? PILL_ON : 'bg-zinc-900 text-white/50 hover:text-white border border-white/10') + '">' + esc(t) + '</button>'; }).join('') + '</div>';
       }
       var cat = C.filter(function (c) { return c.id === st.cat; })[0];
-      html += '<p class="text-xs text-white/30 font-bold uppercase tracking-widest mb-6">' + L.length + ' producto' + (L.length !== 1 ? 's' : '') + (st.cat !== 'all' ? ' · ' + esc(cat ? cat.nombre : '') : '') + '</p>';
+      html += '<p class="text-xs text-white/30 font-bold uppercase tracking-widest mb-6">' + L.length + ' producto' + (L.length !== 1 ? 's' : '') + (st.cat !== 'all' ? '<span> · </span><span>' + esc(cat ? cat.nombre : '') + '</span>' : '') + '</p>';
       html += L.length ? '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">' + L.map(card).join('') + '</div>'
         : '<div class="text-center py-32">' + icon('package', 'w-16 h-16 text-white/10 mx-auto mb-4') + '<p class="text-lg font-black text-white/30 uppercase tracking-widest">Sin resultados</p><p class="text-sm text-white/20 mt-1">Intenta con otros filtros o términos de búsqueda</p></div>';
       body.insertAdjacentHTML('beforeend', html);
@@ -142,7 +142,9 @@
      ====================================================================== */
   function catalogFichas(root) {
     var D = window.FEBRA_FICHAS, PR = D.productos, LF = D.familias, NL = D.textos, COL = D.colores, FX = D.tipoCambio;
-    var st = { q: '', fam: 'all', sub: 'all', flags: [], modal: null, lang: 'es', cur: 'MXN', color: null, size: null, type: null };
+    // el selector ES/EN propio de esta página arranca en inglés si el sitio está en inglés;
+    // los demás idiomas se traducen con el diccionario general del sitio
+    var st = { q: '', fam: 'all', sub: 'all', flags: [], modal: null, lang: F.lang && F.lang() === 'en' ? 'en' : 'es', cur: 'MXN', color: null, size: null, type: null };
     function money(v, from, to) {
       if (!v || v === 0) return null;
       if (to === 'USD' && from === 'MXN') return '$' + (v / FX).toFixed(2) + ' USD';
@@ -193,7 +195,7 @@
           : '<div class="absolute bottom-2 right-2"><span class="text-[8px] font-black uppercase tracking-wider bg-green-600 text-white px-1.5 py-0.5">' + esc(n.inStock) + '</span></div>') + '</div>' +
         '<div class="p-3 flex flex-col flex-1 gap-1.5"><p class="text-[9px] font-black uppercase tracking-widest text-primary">' + esc(p.sku) + '</p>' +
         '<p class="text-[11px] font-black text-white leading-tight line-clamp-2 cursor-pointer hover:text-primary transition-colors" data-open-ficha="' + i + '">' + esc(p.nombre) + '</p>' +
-        '<p class="text-[9px] text-white/30 font-bold uppercase tracking-wide">' + esc(p.familia || p.categoria || p.categoria_nombre) + ((p.tipo_producto || p.subcategoria) ? ' · ' + esc(p.tipo_producto || p.subcategoria) : '') + '</p>' +
+        '<p class="text-[9px] text-white/30 font-bold uppercase tracking-wide"><span>' + esc(p.familia || p.categoria || p.categoria_nombre) + '</span>' + ((p.tipo_producto || p.subcategoria) ? '<span> · </span><span>' + esc(p.tipo_producto || p.subcategoria) + '</span>' : '') + '</p>' +
         badges(p) +
         '<div class="mt-auto pt-2 border-t border-white/8">' + (so ? '<p class="text-[10px] text-orange-400 font-black uppercase">' + esc(n.requestQuote) + '</p>' : quote ? '<p class="text-sm font-black text-primary uppercase">' + esc(n.quote) + '</p>' : '<p class="text-sm font-black text-primary">' + price + '</p>') + '</div>' +
         '<div class="flex gap-1.5 mt-1.5"><button data-open-ficha="' + i + '" class="flex-1 text-[9px] font-black uppercase tracking-wide py-1.5 border border-white/15 text-white/60 hover:border-primary hover:text-primary transition-colors">' + esc(n.viewDetails) + '</button>' +
@@ -273,7 +275,7 @@
       var fam = LF.filter(function (f) { return f.key === st.fam; })[0];
       var dirty = st.fam !== 'all' || st.sub !== 'all' || st.flags.length || st.q;
       var main = '<main class="flex-1"><div class="flex items-center justify-between mb-5"><p class="text-xs text-white/30 font-bold uppercase tracking-widest">' + L.length + ' ' + (es ? 'producto' : 'product') + (L.length !== 1 ? 's' : '') +
-        (st.fam !== 'all' ? ' · ' + esc(fam && fam.label[st.lang]) : '') + (st.sub !== 'all' ? ' / ' + esc(st.sub) : '') + '</p>' +
+        (st.fam !== 'all' ? '<span> · </span><span>' + esc(fam && fam.label[st.lang]) + '</span>' : '') + (st.sub !== 'all' ? '<span> / </span><span>' + esc(st.sub) + '</span>' : '') + '</p>' +
         (dirty ? '<button data-reset="" class="text-[10px] font-black uppercase tracking-widest text-primary hover:text-white transition-colors">' + (es ? 'Limpiar filtros' : 'Clear filters') + ' ×</button>' : '') + '</div>' +
         (L.length ? '<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 gap-3">' + L.map(card).join('') + '</div>'
           : '<div class="py-32 text-center"><p class="text-white/20 text-lg font-black uppercase tracking-widest">' + (es ? 'Sin resultados' : 'No results') + '</p><p class="text-white/15 text-sm mt-2">' + (es ? 'Prueba con otro término o categoría' : 'Try a different search term or category') + '</p></div>') + '</main>';
@@ -310,7 +312,6 @@
   }
 
   window.FEBRA_CATALOGO = function (root) {
-    root.setAttribute('data-noi18n', '');   // en el original estos textos no cambian con el idioma del sitio
     var kind = root.getAttribute('data-catalog');
     var src = kind === 'main' ? 'data/productos.js' : 'data/fichas.js';
     var ready = kind === 'main' ? window.FEBRA_DATOS : window.FEBRA_FICHAS;

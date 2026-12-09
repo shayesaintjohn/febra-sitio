@@ -16,7 +16,13 @@ Base44/React. Lee README.md para la estructura general. Responde al equipo en es
   (rutas con `../`). Hazlo con un script o reemplazo masivo y revisa con `grep` que quedó en todas.
 - Texto visible nuevo o modificado: actualiza también las traducciones en `assets/i18n/{en,zh,it,pt,fr}.js`
   (clave = texto en español exacto, con espacios normalizados). Si no existe traducción, el texto
-  se queda en español en ese idioma.
+  se queda en español en ese idioma. Todo el sitio está traducido a los 6 idiomas: mantenlo así.
+  - Números variables: usa `{n}` en la clave ("{n} productos": "{n} products").
+  - Titulares con parte resaltada (`Texto <span class="text-primary">resaltado</span>`) van en
+    `compuestos`: clave "Texto [resaltado]" (con `|` si hay `<br>`), valor = partes en orden.
+  - Títulos de pestaña "Nombre | FEBRA" se traducen solos si "Nombre" está en `textos`.
+  - Los textos que generan los scripts (catálogos, asistente, formularios) también pasan por el
+    diccionario; las respuestas del asistente están en `site.js` (BOT) con los 6 idiomas.
 - `data-*` que usa `site.js` (no borrarlos): `data-snap`, `data-snap-go`, `data-snap-tpl`, `data-state`,
   `data-acc`, `data-acc-open`, `data-rv`, `data-dd`, `data-lang-*`, `data-assistant-*`, `data-mmenu-*`,
   `data-open`, `data-scroll`, `data-login`, `data-form`, `data-catalog`, `data-leaflet-map`, `data-map-fly`.
